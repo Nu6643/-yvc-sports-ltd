@@ -1,32 +1,223 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YVC SPORTS LTD | Sports, Gaming & Entertainment</title>
-<meta name="description" content="YVC SPORTS LTD is a sports viewing, PlayStation gaming and entertainment hub in Yola, Adamawa State, Nigeria.">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YVC Ramadan PS Competition 2027</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#172536;line-height:1.6}
-header{background:linear-gradient(135deg,#0d2545,#1769aa);color:white;padding:22px 7% 64px}
-nav{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-size:1.15rem;font-weight:800}.tag{font-size:.85rem;color:#dbeafe}
-.hero{max-width:850px;margin:58px auto 0;text-align:center}.hero h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.12;margin:0 0 15px}.hero p{font-size:1.08rem;color:#e4efff;max-width:680px;margin:0 auto 24px}
-.button{display:inline-block;background:#f2b544;color:#14243a;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:8px}
-main{max-width:1050px;margin:auto;padding:42px 7%}.section-title{text-align:center;color:#102d52;margin:0 0 8px}.intro{text-align:center;color:#64748b;margin:0 auto 28px;max-width:700px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card{background:#f3f7fb;border:1px solid #e1eaf3;border-radius:12px;padding:20px}.card h3{color:#1769aa;margin:0 0 7px}.card p{margin:0;color:#526174}
-.event{margin-top:36px;background:#102d52;color:white;border-radius:14px;padding:25px;text-align:center}.event h2{margin:0 0 8px}.event p{margin:5px 0;color:#e4efff}
-.contact{margin-top:36px;text-align:center}.contact a{color:#1769aa;font-weight:700;text-decoration:none}footer{background:#091c33;color:#cbd5e1;text-align:center;padding:18px;font-size:.9rem}
-</style></head><body>
-<header><nav><div><div class="brand">YVC SPORTS LTD</div><div class="tag">YVC Sport Viewing Center and Business Hub</div></div><div class="tag">Play • Compete • Win</div></nav>
-<div class="hero"><h1>Sports, Gaming & Entertainment in Yola</h1>
-<p>Your local hub for football viewing, PlayStation gaming, tournaments and refreshments. We bring sports lovers together through fun, fair competition and entertainment.</p>
-<a class="button" href="tel:+2348068945664">Call YVC: 0806 894 5664</a></div></header>
-<main><h2 class="section-title">What We Offer</h2><p class="intro">A welcoming place for sports fans and gamers in Yola, Adamawa State.</p>
-<div class="cards">
-<div class="card"><h3>Football Viewing</h3><p>Enjoy live football matches with fellow supporters.</p></div>
-<div class="card"><h3>PlayStation Gaming</h3><p>PS3 and PS4 football gaming for players and friends.</p></div>
-<div class="card"><h3>Sports Competitions</h3><p>Organised gaming competitions that encourage skill, respect and friendly rivalry.</p></div>
-<div class="card"><h3>Refreshments</h3><p>Cold drinks and water available at the centre.</p></div></div>
-<section class="event"><h2>YVC Ramadan PS Competition 2027</h2>
-<p><strong>Starting:</strong> 8 February 2027 · 10:00 AM</p><p><strong>PS3 entry:</strong> ₦500 &nbsp; | &nbsp; <strong>PS4 entry:</strong> ₦1,000</p>
-<p>Registration information will be announced through YVC.</p></section>
-<section class="contact"><h2 class="section-title">Visit or Contact Us</h2>
-<p><strong>Location:</strong> Water Board, Madaki Street, Yola South, Adamawa State, Nigeria</p>
-<p><strong>Phone:</strong> <a href="tel:+2348068945664">0806 894 5664</a></p><p>We look forward to welcoming you.</p></section></main>
-<footer>© 2027 YVC SPORTS LTD. All rights reserved. · Play • Compete • Win</footer></body></html>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#17243a}
+header{background:linear-gradient(135deg,#071b3b,#1255a0);color:white;padding:35px 18px;text-align:center;border-bottom:5px solid #e7b94e}
+.brand{font-weight:bold;color:#f6d57c}
+h1{font-size:clamp(28px,6vw,44px)}
+.wrap{max-width:980px;margin:28px auto;padding:0 16px}
+.notice,.bank,.card,form{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 5px 18px #0b2c5010}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:20px}
+.card h2,form h2{color:#071b3b}
+.fee{font-size:28px;font-weight:bold;color:#1264c5}
+button{width:100%;padding:13px;border:0;border-radius:8px;background:#1264c5;color:white;font-weight:bold;font-size:16px;cursor:pointer}
+.ps4 button{background:#071b3b}
+form{display:none}
+form.active{display:block}
+label{display:block;font-weight:bold;margin:14px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd6e4;border-radius:8px;font-size:16px}
+.small{font-size:13px;color:#52627a;line-height:1.5}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1}
+.back{background:#68778b}
+.status{display:none;margin-top:15px;padding:12px;border-radius:8px}
+.status.ok{display:block;background:#e8f7ed;color:#155b2b}
+.status.err{display:block;background:#fff0ef;color:#8d2119}
+footer{text-align:center;padding:25px;color:#52627a}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">YVC SPORTS LTD</div>
+<h1>YVC Ramadan PS Competition 2027</h1>
+<p>Official Competition Registration Portal</p>
+<strong>Play • Compete • Win</strong>
+</header>
+
+<main class="wrap">
+
+<div class="notice">
+<strong>Choose your championship:</strong>
+PS3 and PS4 are separate competitions. Register under only the category you intend to play.
+<p class="small">Date: 8 February 2027 · Time: 10:00 AM</p>
+<p class="small">Venue: YVC Sport Viewing Center and Business Hub, Water Board, Madaki Street, Yola South, Adamawa State.</p>
+</div>
+
+<section class="grid">
+<article class="card">
+<h2>🎮 PS3 Championship</h2>
+<p>Register for the YVC PS3 competition.</p>
+<div class="fee">₦500</div>
+<button type="button" onclick="showForm('ps3')">Register for PS3</button>
+</article>
+
+<article class="card ps4">
+<h2>🎮 PS4 Championship</h2>
+<p>Register for the YVC PS4 competition.</p>
+<div class="fee">₦1,000</div>
+<button type="button" onclick="showForm('ps4')">Register for PS4</button>
+</article>
+</section>
+
+<div class="bank">
+<strong>Bank Transfer Details</strong><br>
+Bank: Zenith Bank<br>
+Account Name: YVC SPORTS LTD<br>
+Account Number: 1313640406
+<p class="small">After transferring, enter your payment reference. Your registration remains pending until YVC confirms payment. Never enter your PIN, OTP or banking password.</p>
+</div>
+
+<div id="forms"></div>
+</main>
+
+<footer>
+YVC SPORTS LTD · Registration contact: 0806 894 5664
+<br>Let's Play, Spread Joy and Get Closer to Allah.
+</footer>
+
+<script>
+const SUPABASE_URL='https://wgnfyzzdsgdruiegxczk.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_2C4mli7xA6Paw_X-Lrl6BQ_NMd-Le0u';
+
+const teams=[
+'Real Madrid','Barcelona','Atletico Madrid','Sevilla','Valencia',
+'Villarreal','Athletic Club','Manchester City','Manchester United',
+'Liverpool','Arsenal','Chelsea','Tottenham Hotspur','Newcastle United',
+'Aston Villa','Everton','West Ham United','Leicester City',
+'Paris Saint-Germain','Marseille','Lyon','Monaco','Lille',
+'Bayern Munich','Borussia Dortmund','RB Leipzig','Bayer Leverkusen',
+'Juventus','Inter Milan','AC Milan','Napoli','Roma','Ajax',
+'PSV Eindhoven','Feyenoord','Benfica','Porto','Sporting CP',
+'Galatasaray','Fenerbahce','Celtic','Rangers','Al Nassr',
+'Al Hilal','Al Ittihad','Al Ahli','Other'
+];
+
+function formMarkup(cat,fee){
+return `<form id="${cat}" onsubmit="submitRegistration(event,'${cat.toUpperCase()}',${fee})">
+<h2>${cat.toUpperCase()} Player Registration</h2>
+<p class="small">Registration fee: ₦${fee.toLocaleString('en-NG')}</p>
+
+<label>Player's full name *</label>
+<input name="full_name" required maxlength="100">
+
+<label>Phone number *</label>
+<input name="phone_number" type="tel" required maxlength="20">
+
+<label>WhatsApp number</label>
+<input name="whatsapp_number" type="tel" maxlength="20">
+
+<label>Age *</label>
+<input name="age" type="number" min="10" max="99" required>
+
+<label>Area / town *</label>
+<input name="area" required maxlength="100">
+
+<label>Team selected *</label>
+<select name="team" required>
+<option value="">Choose your team</option>
+${teams.map(t=>`<option>${t}</option>`).join('')}
+</select>
+
+<label>Have you paid? *</label>
+<select name="payment_choice" required>
+<option value="">Select one</option>
+<option value="Paid">Yes, I have paid</option>
+<option value="Not yet paid">Not yet paid</option>
+</select>
+
+<label>Payment reference (if paid)</label>
+<input name="payment_reference" maxlength="100">
+
+<p class="small">Your registration will remain pending until YVC verifies your payment. Never enter your ATM PIN, OTP or banking password.</p>
+
+<div class="actions">
+<button class="back" type="button" onclick="hideForms()">Back</button>
+<button type="submit">Submit ${cat.toUpperCase()} Registration</button>
+</div>
+<div class="status" role="status"></div>
+</form>`;
+}
+
+document.getElementById('forms').innerHTML=
+formMarkup('ps3',500)+formMarkup('ps4',1000);
+
+function showForm(id){
+hideForms();
+document.getElementById(id).classList.add('active');
+document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+function hideForms(){
+document.querySelectorAll('form').forEach(f=>f.classList.remove('active'));
+}
+
+async function submitRegistration(e,competition,fee){
+e.preventDefault();
+
+const form=e.currentTarget;
+const button=form.querySelector('button[type="submit"]');
+const status=form.querySelector('.status');
+const data=new FormData(form);
+
+const row={
+full_name:data.get('full_name').trim(),
+phone_number:data.get('phone_number').trim(),
+whatsapp_number:data.get('whatsapp_number').trim()||null,
+age:Number(data.get('age')),
+area:data.get('area').trim(),
+team:data.get('team'),
+competition:competition,
+registration_fee:fee,
+payment_reference:data.get('payment_reference').trim()||null,
+payment_status:'Pending'
+};
+
+button.disabled=true;
+button.textContent='Submitting...';
+status.className='status';
+
+try{
+const response=await fetch(
+`${SUPABASE_URL}/rest/v1/yvc_registrations`,
+{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+'apikey':SUPABASE_PUBLISHABLE_KEY,
+'Authorization':`Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+'Prefer':'return=minimal'
+},
+body:JSON.stringify(row)
+}
+);
+
+if(!response.ok){
+let detail='Please try again or contact YVC.';
+try{
+const err=await response.json();
+detail=err.message||err.details||detail;
+}catch{}
+throw new Error(detail);
+}
+
+status.className='status ok';
+status.textContent='Registration submitted successfully! Your registration is pending payment verification.';
+form.reset();
+
+}catch(err){
+status.className='status err';
+status.textContent='Registration could not be submitted: '+err.message+' Please contact YVC on 0806 894 5664.';
+}finally{
+button.disabled=false;
+button.textContent=`Submit ${competition} Registration`;
+}
+}
+</script>
+</body>
+</html>
