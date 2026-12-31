@@ -5,51 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YVC Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-body{font-family:Arial;background:#f1f5f9;margin:0;padding:20px;color:#172554}
-header{background:#073b8c;color:white;padding:20px;border-radius:12px}
-.box{background:white;padding:20px;margin:15px 0;border-radius:12px}
-input,button,select{padding:12px;margin:6px 0;width:100%;box-sizing:border-box}
-button{background:#0756b5;color:white;border:0;border-radius:6px;cursor:pointer}
-table{width:100%;border-collapse:collapse;background:white}
-th,td{padding:10px;border:1px solid #ddd;text-align:left}
-.tablewrap{overflow-x:auto}
+*{box-sizing:border-box}
+body{font-family:Arial;background:#eef3f9;margin:0;color:#17243a}
+header{background:#071b3b;color:white;padding:25px;text-align:center}
+main{max-width:1100px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 3px 12px #0001}
+input,select,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;border:1px solid #ccd5e0}
+button{background:#1264c5;color:white;border:0;font-weight:bold;cursor:pointer}
+.reject{background:#bd3030}
 .hidden{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:#eaf2ff;padding:18px;border-radius:9px;text-align:center}
+.stat strong{font-size:26px;display:block;margin-top:8px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{padding:11px;border:1px solid #ddd;text-align:left}
+th{background:#071b3b;color:white}
+.action{width:auto;padding:8px;margin:3px}
+#message{color:#bd3030}
 </style>
 </head>
-
 <body>
-
 <header>
 <h2>YVC SPORTS LTD</h2>
-<p>Ramadan PS Competition 2027 – Admin Dashboard</p>
+<p>RAMADAN PS COMPETITION 2027</p>
+<h3>ADMIN DASHBOARD</h3>
 </header>
-
-<div class="box" id="loginBox">
+<main>
+<section class="card" id="loginBox">
 <h3>Administrator Login</h3>
-<input id="email" type="email" placeholder="Admin email">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
+<input type="email" id="email" placeholder="Admin email">
+<input type="password" id="password" placeholder="Password">
+<button id="loginButton" onclick="login()">Login</button>
 <p id="message"></p>
-</div>
-
-<div id="dashboard" class="hidden">
-
-<div class="box">
-<h3>Welcome, Administrator</h3>
+</section>
+<section id="dashboard" class="hidden">
+<div class="card">
+<h3>Welcome to YVC Administration</h3>
 <button onclick="logout()">Logout</button>
-<h3>Total Registrations: <span id="total">0</span></h3>
-<h3>PS3: <span id="ps3">0</span> | PS4: <span id="ps4">0</span></h3>
+<button onclick="loadPlayers()">Refresh Registrations</button>
+<div class="stats">
+<div class="stat">Total Players<strong id="total">0</strong></div>
+<div class="stat">PS3 Players<strong id="ps3">0</strong></div>
+<div class="stat">PS4 Players<strong id="ps4">0</strong></div>
+<div class="stat">Pending Payments<strong id="pending">0</strong></div>
 </div>
-
-<div class="box">
+</div>
+<div class="card">
 <h3>Player Registrations</h3>
-<input id="search" placeholder="Search by name or phone" oninput="displayPlayers()">
+<input id="search" placeholder="Search player name or phone" oninput="displayPlayers()">
 <select id="filter" onchange="displayPlayers()">
 <option value="All">All Competitions</option>
 <option value="PS3">PS3</option>
 <option value="PS4">PS4</option>
+</select>
+<select id="paymentFilter" onchange="displayPlayers()">
+<option value="All">All Payment Statuses</option>
+<option value="Pending">Pending</option>
+<option value="Verified">Verified</option>
+<option value="Rejected">Rejected</option>
 </select>
 <div class="tablewrap">
 <table>
@@ -57,8 +72,11 @@ th,td{padding:10px;border:1px solid #ddd;text-align:left}
 <tr>
 <th>Name</th>
 <th>Phone</th>
+<th>WhatsApp</th>
 <th>Team</th>
 <th>Competition</th>
+<th>Fee</th>
+<th>Reference</th>
 <th>Payment</th>
 <th>Action</th>
 </tr>
@@ -67,103 +85,114 @@ th,td{padding:10px;border:1px solid #ddd;text-align:left}
 </table>
 </div>
 </div>
-</div>
-
+</section>
+</main>
 <script>
-const SUPABASE_URL = "https://wgnfyzzdsgdruiegxczk.supabase.co";
-const SUPABASE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let registrations = [];
-
-async function login(){
- const {error} = await db.auth.signInWithPassword({
-  email:document.getElementById("email").value,
-  password:document.getElementById("password").value
- });
-
- if(error){
-  document.getElementById("message").textContent=error.message;
-  return;
- }
-
- document.getElementById("loginBox").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
- loadPlayers();
-}
-
-async function loadPlayers(){
- const {data,error}=await db
-  .from("yvc_registrations")
-  .select("*")
-  .order("id",{ascending:false});
-
- if(error){
-  alert("Could not load registrations: "+error.message);
-  return;
- }
-
- registrations=data;
- document.getElementById("total").textContent=data.length;
- document.getElementById("ps3").textContent=data.filter(x=>x.competition==="PS3").length;
- document.getElementById("ps4").textContent=data.filter(x=>x.competition==="PS4").length;
-
- displayPlayers();
-}
-
-function displayPlayers(){
- const search=document.getElementById("search").value.toLowerCase();
- const filter=document.getElementById("filter").value;
-
- const list=registrations.filter(p=>
-  (filter==="All"||p.competition===filter) &&
-  ((p.full_name||"").toLowerCase().includes(search)||
-   (p.phone_number||"").includes(search))
- );
-
- document.getElementById("players").innerHTML=list.map(p=>`
- <tr>
- <td>${escapeHTML(p.full_name)}</td>
- <td>${escapeHTML(p.phone_number)}</td>
- <td>${escapeHTML(p.team)}</td>
- <td>${escapeHTML(p.competition)}</td>
- <td>${escapeHTML(p.payment_status)}</td>
- <td>
- <button onclick="updatePayment(${Number(p.id)},'Verified')">Verify</button>
- <button onclick="updatePayment(${Number(p.id)},'Rejected')">Reject</button>
- </td>
- </tr>
- `).join("");
-}
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+const SUPABASE_URL='https://wgnfyzzdsgdruiegxczk.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_2C4mli7xA6Paw_X-Lrl6BQ_NMd-Le0u';
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_PUBLISHABLE_KEY
+);
+let registrations=[];
+function safe(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
  }[c]));
 }
-
-async function updatePayment(id,status){
- if(!confirm("Change payment status to "+status+"?"))return;
-
- const {error}=await db
-  .from("yvc_registrations")
-  .update({payment_status:status})
-  .eq("id",id);
-
- if(error){
-  alert(error.message);
+async function login(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const message=document.getElementById('message');
+ const button=document.getElementById('loginButton');
+ if(!email||!password){
+  message.textContent='Enter your email and password.';
   return;
  }
-
- alert("Payment status updated!");
- loadPlayers();
+ button.disabled=true;
+ message.textContent='Signing in...';
+ const {error}=await db.auth.signInWithPassword({email,password});
+ button.disabled=false;
+ if(error){
+  message.textContent=error.message;
+  return;
+ }
+ document.getElementById('loginBox').classList.add('hidden');
+ document.getElementById('dashboard').classList.remove('hidden');
+ await loadPlayers();
 }
-
+async function loadPlayers(){
+ const {data,error}=await db
+  .from('yvc_registrations')
+  .select('*')
+  .order('id',{ascending:false});
+ if(error){
+  alert('Could not load registrations: '+error.message);
+  return;
+ }
+ registrations=data||[];
+ document.getElementById('total').textContent=registrations.length;
+ document.getElementById('ps3').textContent=
+  registrations.filter(p=>p.competition==='PS3').length;
+ document.getElementById('ps4').textContent=
+  registrations.filter(p=>p.competition==='PS4').length;
+ document.getElementById('pending').textContent=
+  registrations.filter(p=>p.payment_status==='Pending').length;
+ displayPlayers();
+}
+function displayPlayers(){
+ const search=document.getElementById('search').value.toLowerCase();
+ const competition=document.getElementById('filter').value;
+ const payment=document.getElementById('paymentFilter').value;
+ const list=registrations.filter(p=>
+  (competition==='All'||p.competition===competition)&&
+  (payment==='All'||p.payment_status===payment)&&
+  ((p.full_name||'').toLowerCase().includes(search)||
+   (p.phone_number||'').toLowerCase().includes(search))
+ );
+ document.getElementById('players').innerHTML=list.map(p=>`
+ <tr>
+ <td>${safe(p.full_name)}</td>
+ <td>${safe(p.phone_number)}</td>
+ <td>${safe(p.whatsapp_number)}</td>
+ <td>${safe(p.team)}</td>
+ <td>${safe(p.competition)}</td>
+ <td>₦${Number(p.registration_fee).toLocaleString()}</td>
+ <td>${safe(p.payment_reference)}</td>
+ <td>${safe(p.payment_status)}</td>
+ <td>
+ <button class="action" onclick="updatePayment(${Number(p.id)},'Verified')">Verify</button>
+ <button class="action reject" onclick="updatePayment(${Number(p.id)},'Rejected')">Reject</button>
+ </td>
+ </tr>
+ `).join('')||'<tr><td colspan="9">No registrations found.</td></tr>';
+}
+async function updatePayment(id,status){
+ if(!confirm('Are you sure you want to mark this payment '+status+'?'))return;
+ const {error}=await db
+  .from('yvc_registrations')
+  .update({payment_status:status})
+  .eq('id',id);
+ if(error){
+  alert('Update failed: '+error.message);
+  return;
+ }
+ alert('Payment status updated.');
+ await loadPlayers();
+}
 async function logout(){
  await db.auth.signOut();
  location.reload();
 }
+(async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  await loadPlayers();
+ }
+})();
 </script>
-
 </body>
 </html>
