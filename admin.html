@@ -1,1 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YVC Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:20px;color:#172554}
+header{background:#073b8c;color:white;padding:20px;border-radius:12px}
+.box{background:white;padding:20px;margin:15px 0;border-radius:12px}
+input,button,select{padding:12px;margin:6px 0;width:100%;box-sizing:border-box}
+button{background:#0756b5;color:white;border:0;border-radius:6px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:10px;border:1px solid #ddd;text-align:left}
+.tablewrap{overflow-x:auto}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>YVC SPORTS LTD</h2>
+<p>Ramadan PS Competition 2027 – Admin Dashboard</p>
+</header>
+
+<div class="box" id="loginBox">
+<h3>Administrator Login</h3>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="message"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<div class="box">
+<h3>Welcome, Administrator</h3>
+<button onclick="logout()">Logout</button>
+<h3>Total Registrations: <span id="total">0</span></h3>
+<h3>PS3: <span id="ps3">0</span> | PS4: <span id="ps4">0</span></h3>
+</div>
+
+<div class="box">
+<h3>Player Registrations</h3>
+<input id="search" placeholder="Search by name or phone" oninput="displayPlayers()">
+<select id="filter" onchange="displayPlayers()">
+<option value="All">All Competitions</option>
+<option value="PS3">PS3</option>
+<option value="PS4">PS4</option>
+</select>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Phone</th>
+<th>Team</th>
+<th>Competition</th>
+<th>Payment</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="players"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://wgnfyzzdsgdruiegxczk.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let registrations = [];
+
+async function login(){
+ const {error} = await db.auth.signInWithPassword({
+  email:document.getElementById("email").value,
+  password:document.getElementById("password").value
+ });
+
+ if(error){
+  document.getElementById("message").textContent=error.message;
+  return;
+ }
+
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ loadPlayers();
+}
+
+async function loadPlayers(){
+ const {data,error}=await db
+  .from("yvc_registrations")
+  .select("*")
+  .order("id",{ascending:false});
+
+ if(error){
+  alert("Could not load registrations: "+error.message);
+  return;
+ }
+
+ registrations=data;
+ document.getElementById("total").textContent=data.length;
+ document.getElementById("ps3").textContent=data.filter(x=>x.competition==="PS3").length;
+ document.getElementById("ps4").textContent=data.filter(x=>x.competition==="PS4").length;
+
+ displayPlayers();
+}
+
+function displayPlayers(){
+ const search=document.getElementById("search").value.toLowerCase();
+ const filter=document.getElementById("filter").value;
+
+ const list=registrations.filter(p=>
+  (filter==="All"||p.competition===filter) &&
+  ((p.full_name||"").toLowerCase().includes(search)||
+   (p.phone_number||"").includes(search))
+ );
+
+ document.getElementById("players").innerHTML=list.map(p=>`
+ <tr>
+ <td>${escapeHTML(p.full_name)}</td>
+ <td>${escapeHTML(p.phone_number)}</td>
+ <td>${escapeHTML(p.team)}</td>
+ <td>${escapeHTML(p.competition)}</td>
+ <td>${escapeHTML(p.payment_status)}</td>
+ <td>
+ <button onclick="updatePayment(${Number(p.id)},'Verified')">Verify</button>
+ <button onclick="updatePayment(${Number(p.id)},'Rejected')">Reject</button>
+ </td>
+ </tr>
+ `).join("");
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function updatePayment(id,status){
+ if(!confirm("Change payment status to "+status+"?"))return;
+
+ const {error}=await db
+  .from("yvc_registrations")
+  .update({payment_status:status})
+  .eq("id",id);
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ alert("Payment status updated!");
+ loadPlayers();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+</script>
+
+</body>
+</html>
