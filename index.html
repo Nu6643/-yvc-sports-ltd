@@ -16,6 +16,7 @@ h1{font-size:clamp(28px,6vw,44px)}
 .card h2,form h2{color:#071b3b}
 .fee{font-size:28px;font-weight:bold;color:#1264c5}
 button{width:100%;padding:13px;border:0;border-radius:8px;background:#1264c5;color:white;font-weight:bold;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 .ps4 button{background:#071b3b}
 form{display:none}
 form.active{display:block}
@@ -119,10 +120,10 @@ return `<form id="${cat}" onsubmit="submitRegistration(event,'${cat.toUpperCase(
 <input name="area" required maxlength="100">
 
 <label>Team selected *</label>
-<select name="team" required>
-<option value="">Choose your team</option>
-${teams.map(t=>`<option>${t}</option>`).join('')}
+<select name="team" required onchange="refreshTeams('${cat}')">
+<option value="">Loading available teams...</option>
 </select>
+<p class="small" id="${cat}-team-info">Checking available teams...</p>
 
 <label>Have you paid? *</label>
 <select name="payment_choice" required>
@@ -147,10 +148,73 @@ ${teams.map(t=>`<option>${t}</option>`).join('')}
 document.getElementById('forms').innerHTML=
 formMarkup('ps3',500)+formMarkup('ps4',1000);
 
+async function getTakenTeams(competition){
+const response=await fetch(
+`${SUPABASE_URL}/rest/v1/rpc/get_taken_yvc_teams`,
+{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+'apikey':SUPABASE_PUBLISHABLE_KEY,
+'Authorization':`Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+},
+body:JSON.stringify({p_competition:competition})
+}
+);
+
+if(!response.ok){
+throw new Error('Could not check team availability. Please refresh and try again.');
+}
+
+const rows=await response.json();
+return rows.map(row=>row.team.toLowerCase());
+}
+
+async function refreshTeams(cat){
+const form=document.getElementById(cat);
+const select=form.elements.team;
+const info=document.getElementById(cat+'-team-info');
+const previous=select.value;
+
+select.disabled=true;
+select.innerHTML='<option value="">Checking teams...</option>';
+info.textContent='Checking available teams...';
+
+try{
+const taken=await getTakenTeams(cat.toUpperCase());
+
+select.innerHTML='<option value="">Choose an available team</option>';
+
+teams.forEach(team=>{
+const option=document.createElement('option');
+option.value=team;
+option.textContent=taken.includes(team.toLowerCase())
+?team+' — Already taken'
+:team;
+
+option.disabled=taken.includes(team.toLowerCase());
+select.appendChild(option);
+});
+
+if(previous && !taken.includes(previous.toLowerCase())){
+select.value=previous;
+}
+
+info.textContent='Available teams are open for selection. Teams already taken cannot be selected.';
+select.disabled=false;
+
+}catch(error){
+select.innerHTML='<option value="">Unable to load teams</option>';
+info.textContent=error.message;
+}
+}
+
 function showForm(id){
 hideForms();
-document.getElementById(id).classList.add('active');
-document.getElementById(id).scrollIntoView({behavior:'smooth'});
+const form=document.getElementById(id);
+form.classList.add('active');
+refreshTeams(id);
+form.scrollIntoView({behavior:'smooth'});
 }
 
 function hideForms(){
@@ -165,24 +229,34 @@ const button=form.querySelector('button[type="submit"]');
 const status=form.querySelector('.status');
 const data=new FormData(form);
 
+button.disabled=true;
+button.textContent='Checking team...';
+status.className='status';
+
+try{
+const team=data.get('team');
+
+const taken=await getTakenTeams(competition);
+
+if(taken.includes(team.toLowerCase())){
+throw new Error('Sorry, this team has already been selected. Please choose another team.');
+}
+
 const row={
 full_name:data.get('full_name').trim(),
 phone_number:data.get('phone_number').trim(),
 whatsapp_number:data.get('whatsapp_number').trim()||null,
 age:Number(data.get('age')),
 area:data.get('area').trim(),
-team:data.get('team'),
+team:team,
 competition:competition,
 registration_fee:fee,
 payment_reference:data.get('payment_reference').trim()||null,
 payment_status:'Pending'
 };
 
-button.disabled=true;
-button.textContent='Submitting...';
-status.className='status';
+button.textContent='Submitting registration...';
 
-try{
 const response=await fetch(
 `${SUPABASE_URL}/rest/v1/yvc_registrations`,
 {
@@ -202,17 +276,22 @@ let detail='Please try again or contact YVC.';
 try{
 const err=await response.json();
 detail=err.message||err.details||detail;
+if(response.status===409 || err.code==='23505'){
+detail='Sorry, another player has already selected this team. Please choose another.';
+}
 }catch{}
 throw new Error(detail);
 }
 
 status.className='status ok';
-status.textContent='Registration submitted successfully! Your registration is pending payment verification.';
+status.textContent='Registration submitted successfully! Your team is now reserved, pending payment verification.';
 form.reset();
+await refreshTeams(competition.toLowerCase());
 
 }catch(err){
 status.className='status err';
 status.textContent='Registration could not be submitted: '+err.message+' Please contact YVC on 0806 894 5664.';
+await refreshTeams(competition.toLowerCase());
 }finally{
 button.disabled=false;
 button.textContent=`Submit ${competition} Registration`;
