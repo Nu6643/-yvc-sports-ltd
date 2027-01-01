@@ -13,13 +13,14 @@ main{max-width:1100px;margin:25px auto;padding:15px}
 .card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 3px 12px #0001}
 input,select,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;border:1px solid #ccd5e0}
 button{background:#1264c5;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .reject{background:#bd3030}
 .hidden{display:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .stat{background:#eaf2ff;padding:18px;border-radius:9px;text-align:center}
 .stat strong{font-size:26px;display:block;margin-top:8px}
 .tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:750px}
+table{width:100%;border-collapse:collapse;min-width:900px}
 th,td{padding:11px;border:1px solid #ddd;text-align:left}
 th{background:#071b3b;color:white}
 .action{width:auto;padding:8px;margin:3px}
@@ -54,7 +55,7 @@ th{background:#071b3b;color:white}
 </div>
 <div class="card">
 <h3>Player Registrations</h3>
-<input id="search" placeholder="Search player name or phone" oninput="displayPlayers()">
+<input id="search" placeholder="Search name, phone or email" oninput="displayPlayers()">
 <select id="filter" onchange="displayPlayers()">
 <option value="All">All Competitions</option>
 <option value="PS3">PS3</option>
@@ -71,6 +72,7 @@ th{background:#071b3b;color:white}
 <thead>
 <tr>
 <th>Name</th>
+<th>Email</th>
 <th>Phone</th>
 <th>WhatsApp</th>
 <th>Team</th>
@@ -148,12 +150,16 @@ function displayPlayers(){
  const list=registrations.filter(p=>
   (competition==='All'||p.competition===competition)&&
   (payment==='All'||p.payment_status===payment)&&
-  ((p.full_name||'').toLowerCase().includes(search)||
-   (p.phone_number||'').toLowerCase().includes(search))
+  (
+   (p.full_name||'').toLowerCase().includes(search)||
+   (p.phone_number||'').toLowerCase().includes(search)||
+   (p.email||'').toLowerCase().includes(search)
+  )
  );
  document.getElementById('players').innerHTML=list.map(p=>`
  <tr>
  <td>${safe(p.full_name)}</td>
+ <td>${safe(p.email||'No email')}</td>
  <td>${safe(p.phone_number)}</td>
  <td>${safe(p.whatsapp_number)}</td>
  <td>${safe(p.team)}</td>
@@ -162,24 +168,59 @@ function displayPlayers(){
  <td>${safe(p.payment_reference)}</td>
  <td>${safe(p.payment_status)}</td>
  <td>
- <button class="action" onclick="updatePayment(${Number(p.id)},'Verified')">Verify</button>
- <button class="action reject" onclick="updatePayment(${Number(p.id)},'Rejected')">Reject</button>
+ ${
+  p.payment_status==='Pending'
+  ? `
+   <button class="action" onclick="updatePayment(${Number(p.id)},'Verified')">Verify</button>
+   <button class="action reject" onclick="updatePayment(${Number(p.id)},'Rejected')">Reject</button>
+  `
+  : safe(p.payment_status)
+ }
  </td>
  </tr>
- `).join('')||'<tr><td colspan="9">No registrations found.</td></tr>';
+ `).join('')||'<tr><td colspan="10">No registrations found.</td></tr>';
 }
 async function updatePayment(id,status){
- if(!confirm('Are you sure you want to mark this payment '+status+'?'))return;
- const {error}=await db
-  .from('yvc_registrations')
-  .update({payment_status:status})
-  .eq('id',id);
- if(error){
-  alert('Update failed: '+error.message);
+ const player=registrations.find(p=>Number(p.id)===Number(id));
+ if(!player)return;
+ if(!player.email){
+  alert('This player has no registered email address. Please check the registration.');
   return;
  }
- alert('Payment status updated.');
- await loadPlayers();
+ if(!confirm('Are you sure you want to mark this payment '+status+'?'))return;
+ const buttons=document.querySelectorAll('button');
+ buttons.forEach(b=>b.disabled=true);
+ try{
+  const {data,error}=await db
+   .from('yvc_registrations')
+   .update({payment_status:status})
+   .eq('id',id)
+   .eq('payment_status','Pending')
+   .select('id');
+  if(error){
+   throw new Error('Payment update failed: '+error.message);
+  }
+  if(!data||data.length===0){
+   throw new Error('This registration is no longer pending. Refresh the dashboard.');
+  }
+  await loadPlayers();
+  const {data:emailResult,error:emailError}=await db.functions.invoke(
+   'yvc-payment-notification',
+   {body:{id:id,status:status}}
+  );
+  if(emailError){
+   alert('Payment status updated to '+status+', but the email notification failed. Details: '+emailError.message);
+  }else if(emailResult?.error){
+   alert('Payment status updated to '+status+', but email failed: '+emailResult.error);
+  }else{
+   alert('Payment status updated successfully. Email notification accepted by the email service.');
+  }
+  await loadPlayers();
+ }catch(error){
+  alert(error.message);
+ }finally{
+  buttons.forEach(b=>b.disabled=false);
+ }
 }
 async function logout(){
  await db.auth.signOut();
