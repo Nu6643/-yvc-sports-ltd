@@ -33,23 +33,19 @@ footer{text-align:center;padding:25px;color:#52627a}
 </style>
 </head>
 <body>
-
 <header>
 <div class="brand">YVC SPORTS LTD</div>
 <h1>YVC Ramadan PS Competition 2027</h1>
 <p>Official Competition Registration Portal</p>
 <strong>Play • Compete • Win</strong>
 </header>
-
 <main class="wrap">
-
 <div class="notice">
 <strong>Choose your championship:</strong>
 PS3 and PS4 are separate competitions. Register under only the category you intend to play.
 <p class="small">Date: 8 February 2027 · Time: 10:00 AM</p>
 <p class="small">Venue: YVC Sport Viewing Center and Business Hub, Water Board, Madaki Street, Yola South, Adamawa State.</p>
 </div>
-
 <section class="grid">
 <article class="card">
 <h2>🎮 PS3 Championship</h2>
@@ -57,7 +53,6 @@ PS3 and PS4 are separate competitions. Register under only the category you inte
 <div class="fee">₦500</div>
 <button type="button" onclick="showForm('ps3')">Register for PS3</button>
 </article>
-
 <article class="card ps4">
 <h2>🎮 PS4 Championship</h2>
 <p>Register for the YVC PS4 competition.</p>
@@ -65,7 +60,6 @@ PS3 and PS4 are separate competitions. Register under only the category you inte
 <button type="button" onclick="showForm('ps4')">Register for PS4</button>
 </article>
 </section>
-
 <div class="bank">
 <strong>Bank Transfer Details</strong><br>
 Bank: Zenith Bank<br>
@@ -73,19 +67,15 @@ Account Name: YVC SPORTS LTD<br>
 Account Number: 1313640406
 <p class="small">After transferring, enter your payment reference. Your registration remains pending until YVC confirms payment. Never enter your PIN, OTP or banking password.</p>
 </div>
-
 <div id="forms"></div>
 </main>
-
 <footer>
 YVC SPORTS LTD · Registration contact: 0806 894 5664
 <br>Let's Play, Spread Joy and Get Closer to Allah.
 </footer>
-
 <script>
 const SUPABASE_URL='https://wgnfyzzdsgdruiegxczk.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_2C4mli7xA6Paw_X-Lrl6BQ_NMd-Le0u';
-
 const teams=[
 'Real Madrid','Barcelona','Atletico Madrid','Sevilla','Valencia',
 'Villarreal','Athletic Club','Manchester City','Manchester United',
@@ -98,45 +88,36 @@ const teams=[
 'Galatasaray','Fenerbahce','Celtic','Rangers','Al Nassr',
 'Al Hilal','Al Ittihad','Al Ahli','Other'
 ];
-
 function formMarkup(cat,fee){
 return `<form id="${cat}" onsubmit="submitRegistration(event,'${cat.toUpperCase()}',${fee})">
 <h2>${cat.toUpperCase()} Player Registration</h2>
 <p class="small">Registration fee: ₦${fee.toLocaleString('en-NG')}</p>
-
 <label>Player's full name *</label>
 <input name="full_name" required maxlength="100">
-
+<label>Email address *</label>
+<input name="email" type="email" required maxlength="254" placeholder="Enter your email address">
 <label>Phone number *</label>
 <input name="phone_number" type="tel" required maxlength="20">
-
 <label>WhatsApp number</label>
 <input name="whatsapp_number" type="tel" maxlength="20">
-
 <label>Age *</label>
 <input name="age" type="number" min="10" max="99" required>
-
 <label>Area / town *</label>
 <input name="area" required maxlength="100">
-
 <label>Team selected *</label>
 <select name="team" required onchange="refreshTeams('${cat}')">
 <option value="">Loading available teams...</option>
 </select>
 <p class="small" id="${cat}-team-info">Checking available teams...</p>
-
 <label>Have you paid? *</label>
 <select name="payment_choice" required>
 <option value="">Select one</option>
 <option value="Paid">Yes, I have paid</option>
 <option value="Not yet paid">Not yet paid</option>
 </select>
-
 <label>Payment reference (if paid)</label>
 <input name="payment_reference" maxlength="100">
-
 <p class="small">Your registration will remain pending until YVC verifies your payment. Never enter your ATM PIN, OTP or banking password.</p>
-
 <div class="actions">
 <button class="back" type="button" onclick="hideForms()">Back</button>
 <button type="submit">Submit ${cat.toUpperCase()} Registration</button>
@@ -144,10 +125,8 @@ return `<form id="${cat}" onsubmit="submitRegistration(event,'${cat.toUpperCase(
 <div class="status" role="status"></div>
 </form>`;
 }
-
 document.getElementById('forms').innerHTML=
 formMarkup('ps3',500)+formMarkup('ps4',1000);
-
 async function getTakenTeams(competition){
 const response=await fetch(
 `${SUPABASE_URL}/rest/v1/rpc/get_taken_yvc_teams`,
@@ -161,54 +140,42 @@ headers:{
 body:JSON.stringify({p_competition:competition})
 }
 );
-
 if(!response.ok){
 throw new Error('Could not check team availability. Please refresh and try again.');
 }
-
 const rows=await response.json();
 return rows.map(row=>row.team.toLowerCase());
 }
-
 async function refreshTeams(cat){
 const form=document.getElementById(cat);
 const select=form.elements.team;
 const info=document.getElementById(cat+'-team-info');
 const previous=select.value;
-
 select.disabled=true;
 select.innerHTML='<option value="">Checking teams...</option>';
 info.textContent='Checking available teams...';
-
 try{
 const taken=await getTakenTeams(cat.toUpperCase());
-
 select.innerHTML='<option value="">Choose an available team</option>';
-
 teams.forEach(team=>{
 const option=document.createElement('option');
 option.value=team;
 option.textContent=taken.includes(team.toLowerCase())
 ?team+' — Already taken'
 :team;
-
 option.disabled=taken.includes(team.toLowerCase());
 select.appendChild(option);
 });
-
 if(previous && !taken.includes(previous.toLowerCase())){
 select.value=previous;
 }
-
 info.textContent='Available teams are open for selection. Teams already taken cannot be selected.';
 select.disabled=false;
-
 }catch(error){
 select.innerHTML='<option value="">Unable to load teams</option>';
 info.textContent=error.message;
 }
 }
-
 function showForm(id){
 hideForms();
 const form=document.getElementById(id);
@@ -216,34 +183,28 @@ form.classList.add('active');
 refreshTeams(id);
 form.scrollIntoView({behavior:'smooth'});
 }
-
 function hideForms(){
 document.querySelectorAll('form').forEach(f=>f.classList.remove('active'));
 }
-
 async function submitRegistration(e,competition,fee){
 e.preventDefault();
-
 const form=e.currentTarget;
 const button=form.querySelector('button[type="submit"]');
 const status=form.querySelector('.status');
 const data=new FormData(form);
-
 button.disabled=true;
 button.textContent='Checking team...';
 status.className='status';
-
 try{
 const team=data.get('team');
-
+const email=data.get('email').trim();
 const taken=await getTakenTeams(competition);
-
 if(taken.includes(team.toLowerCase())){
 throw new Error('Sorry, this team has already been selected. Please choose another team.');
 }
-
 const row={
 full_name:data.get('full_name').trim(),
+email:email,
 phone_number:data.get('phone_number').trim(),
 whatsapp_number:data.get('whatsapp_number').trim()||null,
 age:Number(data.get('age')),
@@ -254,9 +215,7 @@ registration_fee:fee,
 payment_reference:data.get('payment_reference').trim()||null,
 payment_status:'Pending'
 };
-
 button.textContent='Submitting registration...';
-
 const response=await fetch(
 `${SUPABASE_URL}/rest/v1/yvc_registrations`,
 {
@@ -270,7 +229,6 @@ headers:{
 body:JSON.stringify(row)
 }
 );
-
 if(!response.ok){
 let detail='Please try again or contact YVC.';
 try{
@@ -282,12 +240,10 @@ detail='Sorry, another player has already selected this team. Please choose anot
 }catch{}
 throw new Error(detail);
 }
-
 status.className='status ok';
-status.textContent='Registration submitted successfully! Your team is now reserved, pending payment verification.';
+status.textContent='Registration submitted successfully! Your team is now reserved, pending payment verification. Please check your email for updates from YVC.';
 form.reset();
 await refreshTeams(competition.toLowerCase());
-
 }catch(err){
 status.className='status err';
 status.textContent='Registration could not be submitted: '+err.message+' Please contact YVC on 0806 894 5664.';
