@@ -22,7 +22,7 @@
 }
 
 body {
-  font-family:Arial, sans-serif;
+  font-family:Arial,sans-serif;
   background:var(--light);
   color:#172033;
   line-height:1.6;
@@ -51,15 +51,8 @@ header {
   background:#061126;
 }
 
-header h1 {
-  font-size:27px;
-  margin-bottom:5px;
-}
-
-header p {
-  color:#dce6f5;
-  font-size:14px;
-}
+header h1 {font-size:27px;margin-bottom:5px;}
+header p {color:#dce6f5;font-size:14px;}
 
 .badge {
   display:inline-block;
@@ -92,10 +85,7 @@ header p {
   margin-bottom:8px;
 }
 
-.hero p {
-  color:#606b7d;
-  font-size:14px;
-}
+.hero p {color:#606b7d;font-size:14px;}
 
 .cards {
   display:grid;
@@ -113,10 +103,7 @@ header p {
   box-shadow:0 4px 15px rgba(0,0,0,.05);
 }
 
-.card h3 {
-  color:var(--blue);
-  font-size:20px;
-}
+.card h3 {color:var(--blue);font-size:20px;}
 
 .price {
   color:var(--green);
@@ -146,7 +133,7 @@ label {
   margin:13px 0 6px;
 }
 
-input, select {
+input,select {
   width:100%;
   padding:13px;
   border:1px solid #d8deea;
@@ -156,9 +143,7 @@ input, select {
   outline:none;
 }
 
-input:focus, select:focus {
-  border-color:#1b5596;
-}
+input:focus,select:focus {border-color:#1b5596;}
 
 button {
   border:0;
@@ -176,10 +161,7 @@ button {
   color:#07152f;
 }
 
-.submit:disabled {
-  opacity:.6;
-  cursor:not-allowed;
-}
+.submit:disabled {opacity:.6;cursor:not-allowed;}
 
 .bank {
   background:#f3f6fc;
@@ -189,9 +171,7 @@ button {
   font-size:14px;
 }
 
-.bank strong {
-  color:var(--blue);
-}
+.bank strong {color:var(--blue);}
 
 .notice {
   background:#fff8e5;
@@ -202,24 +182,31 @@ button {
   border-radius:5px;
 }
 
-#message {
+.message {
   display:none;
   margin-top:15px;
   padding:13px;
   border-radius:8px;
   font-size:14px;
+  overflow-wrap:anywhere;
 }
 
-.success {
-  display:block !important;
-  background:#e7f8ee;
-  color:#12663c;
+.success {display:block!important;background:#e7f8ee;color:#12663c;}
+.error {display:block!important;background:#ffeaea;color:#a11b1b;}
+.info {display:block!important;background:#eaf2ff;color:#17477d;}
+
+.codebox {
+  background:#f3f6fc;
+  padding:15px;
+  border-radius:10px;
+  margin-top:15px;
+  overflow-wrap:anywhere;
+  text-align:center;
 }
 
-.error {
-  display:block !important;
-  background:#ffeaea;
-  color:#a11b1b;
+.codebox strong {
+  font-size:18px;
+  color:var(--blue);
 }
 
 footer {
@@ -231,10 +218,7 @@ footer {
   font-size:13px;
 }
 
-footer a {
-  color:var(--gold);
-  text-decoration:none;
-}
+footer a {color:var(--gold);text-decoration:none;}
 
 @media(max-width:500px) {
   header h1 {font-size:22px;}
@@ -260,7 +244,7 @@ footer a {
   <h2>Are You Ready to Compete?</h2>
   <p>
     Join the YVC Ramadan PlayStation Competition.
-    Register your team and get ready to showcase your football skills!
+    Register now and get ready to showcase your football skills!
   </p>
   <p style="margin-top:12px;">
     <strong>📅 8 February 2027</strong><br>
@@ -278,7 +262,6 @@ footer a {
     <p>Competition Entry</p>
     <div class="price">₦500</div>
   </div>
-
   <div class="card">
     <h3>PS4</h3>
     <p>Competition Entry</p>
@@ -287,400 +270,450 @@ footer a {
 </div>
 
 <section class="section">
-  <h2>📝 Player Registration</h2>
+<h2>📝 Player Registration</h2>
 
-  <form id="registrationForm">
+<form id="registrationForm">
 
-    <label>Choose Competition</label>
-    <select id="competition" name="competition" required>
-      <option value="">Select competition</option>
-      <option value="PS3">PS3 - ₦500</option>
-      <option value="PS4">PS4 - ₦1,000</option>
-    </select>
+<label>Choose Competition</label>
+<select id="competition" required>
+<option value="">Select competition</option>
+<option value="PS3">PS3 - ₦500</option>
+<option value="PS4">PS4 - ₦1,000</option>
+</select>
 
-    <label>Full Name</label>
-    <input type="text" id="full_name" required
-      placeholder="Enter your full name">
+<label>Full Name</label>
+<input type="text" id="full_name" required placeholder="Enter your full name">
 
-    <label>Email Address</label>
-    <input type="email" id="email" required
-      placeholder="Enter your email">
+<label>Email Address</label>
+<input type="email" id="email" placeholder="Enter your email">
 
-    <label>Phone Number</label>
-    <input type="tel" id="phone_number" required
-      placeholder="Enter your phone number">
+<label>Phone Number</label>
+<input type="tel" id="phone_number" required placeholder="Enter your phone number">
 
-    <label>WhatsApp Number</label>
-    <input type="tel" id="whatsapp_number" required
-      placeholder="Enter your WhatsApp number">
+<label>WhatsApp Number</label>
+<input type="tel" id="whatsapp_number" placeholder="Enter your WhatsApp number">
 
-    <label>Age</label>
-    <input type="number" id="age" min="10" max="99" required
-      placeholder="Enter your age">
+<label>Age</label>
+<input type="number" id="age" min="10" max="99" required placeholder="Enter your age">
 
-    <label>Area / Town</label>
-    <input type="text" id="area" required
-      placeholder="Where are you coming from?">
+<label>Area / Town</label>
+<input type="text" id="area" required placeholder="Where are you coming from?">
 
-    <label>Select Your Team</label>
-    <select id="team" required>
-      <option value="">Select competition first</option>
-    </select>
+<label>Payment Reference (Optional)</label>
+<input type="text" id="payment_reference" placeholder="Enter transaction reference">
 
-    <label>Payment Method</label>
-    <select id="payment_method" required>
-      <option value="">Select payment method</option>
-      <option value="Bank Transfer">Bank Transfer</option>
-      <option value="Other">Other / Contact Admin</option>
-    </select>
+<label>Upload Payment Receipt (Optional)</label>
+<input type="file" id="payment_receipt" accept="image/jpeg,image/png,image/webp,application/pdf">
 
-    <label>Payment Reference</label>
-    <input type="text" id="payment_reference"
-      placeholder="Enter transaction reference">
+<p style="font-size:12px;color:#606b7d;margin-top:6px;">
+Provide a payment reference, upload your receipt, or both.
+</p>
 
-    <div class="bank">
-      <strong>PAYMENT DETAILS</strong><br><br>
-      Bank: Zenith Bank<br>
-      Account Name: YVC SPORTS LTD<br>
-      Account Number: 1313640406<br><br>
-      <strong>PS3 Entry:</strong> ₦500<br>
-      <strong>PS4 Entry:</strong> ₦1,000
-    </div>
+<div class="bank">
+<strong>PAYMENT DETAILS</strong><br><br>
+Bank: Zenith Bank<br>
+Account Name: YVC SPORTS LTD<br>
+Account Number: 1313640406<br><br>
+<strong>PS3 Entry:</strong> ₦500<br>
+<strong>PS4 Entry:</strong> ₦1,000
+</div>
 
-    <div class="notice">
-      Your registration will remain pending until the
-      management confirms your payment.
-    </div>
+<div class="notice">
+Your application will remain PENDING until YVC management confirms your payment.
+You cannot select a team before approval.
+</div>
 
-    <button type="submit" class="submit" id="submitButton">
-      SUBMIT REGISTRATION
-    </button>
+<button type="submit" class="submit" id="submitButton">
+SUBMIT PAYMENT APPLICATION
+</button>
 
-    <div id="message"></div>
+<div id="message" class="message"></div>
 
-  </form>
+<div id="applicationResult" style="display:none;">
+<div class="codebox">
+<p>Your application code:</p>
+<strong id="generatedCode"></strong>
+<p style="font-size:12px;margin-top:8px;">
+Save this code. You will need it to check your payment approval.
+</p>
+<button type="button" onclick="copyApplicationCode()" style="background:var(--navy);color:white;margin-top:12px;">
+COPY APPLICATION CODE
+</button>
+</div>
+</div>
+
+</form>
 </section>
 
 <section class="section">
-  <h2>📌 Competition Information</h2>
-  <p>• Register with your correct personal information.</p>
-  <p>• Choose either PS3 or PS4.</p>
-  <p>• Select an available football team.</p>
-  <p>• Each team can be registered once per competition.</p>
-  <p>• PS3 and PS4 registrations are separate.</p>
-  <p>• Payment must be verified by the management.</p>
-  <p>• Follow the competition rules at the venue.</p>
+<h2>🔎 Check Your Application</h2>
+
+<label>Application Code</label>
+<input type="text" id="applicationCode" placeholder="Enter your application code">
+
+<button type="button" class="submit" id="checkButton" onclick="checkApplication()">
+CHECK APPLICATION STATUS
+</button>
+
+<div id="statusMessage" class="message"></div>
+
+<div id="teamSelection" style="display:none;">
+<h3 style="margin-top:20px;color:var(--green);">Payment Approved!</h3>
+<p>Select your available team below.</p>
+
+<label>Competition</label>
+<input type="text" id="approvedCompetition" readonly>
+
+<label>Select Your Team</label>
+<select id="approvedTeam">
+<option value="">Loading available teams...</option>
+</select>
+
+<button type="button" class="submit" id="confirmTeamButton" onclick="completeTeamSelection()">
+CONFIRM TEAM
+</button>
+
+<div id="teamMessage" class="message"></div>
+</div>
+</section>
+
+<section class="section">
+<h2>📌 Competition Information</h2>
+<p>• Register with your correct personal information.</p>
+<p>• Choose either PS3 or PS4.</p>
+<p>• Submit your payment reference or receipt.</p>
+<p>• Wait for management to verify your payment.</p>
+<p>• Team selection opens only after approval.</p>
+<p>• Each team can be registered once per competition.</p>
+<p>• PS3 and PS4 registrations are separate.</p>
+<p>• Follow the competition rules at the venue.</p>
 </section>
 
 </main>
 
 <footer>
-  <strong>YVC SPORTS LTD</strong>
-  <p>Sport Viewing Center and Business Hub</p>
-  <p>Water Board, Madaki Street, Yola South.</p>
-  <p style="margin-top:10px;">
-    Contact: 0806 894 5664 | +234 702 559 6931
-  </p>
-  <p style="margin-top:10px;">
-    Instagram:
-    <a href="https://www.instagram.com/theyvc247"
-       target="_blank">@theyvc247</a>
-  </p>
-  <p style="margin-top:12px;">© 2027 YVC SPORTS LTD</p>
+<strong>YVC SPORTS LTD</strong>
+<p>Sport Viewing Center and Business Hub</p>
+<p>Water Board, Madaki Street, Yola South.</p>
+<p style="margin-top:10px;">
+Contact: 0806 894 5664 | +234 702 559 6931
+</p>
+<p style="margin-top:10px;">
+Instagram:
+<a href="https://www.instagram.com/theyvc247" target="_blank">@theyvc247</a>
+</p>
+<p style="margin-top:12px;">© 2027 YVC SPORTS LTD</p>
 </footer>
 
 <script>
-const SUPABASE_URL =
-  'https://wgnfyzzdsgdruiegxczk.supabase.co';
+const SUPABASE_URL = 'https://wgnfyzzdsgdruiegxczk.supabase.co';
 
-const SUPABASE_KEY =
-  'sb_publishable_2C4mli7xA6Paw_X-Lrl6BQ_NMd-Le0u';
+const SUPABASE_KEY = 'sb_publishable_2C4mli7xA6Paw_X-Lrl6BQ_NMd-Le0u';
+
+const BUCKET = 'payment-receipts';
 
 const teams = [
-  // CLUB TEAMS
-  "Real Madrid",
-  "Barcelona",
-  "Atletico Madrid",
-  "Manchester City",
-  "Manchester United",
-  "Liverpool",
-  "Arsenal",
-  "Chelsea",
-  "Tottenham Hotspur",
-  "Newcastle United",
-  "Bayern Munich",
-  "Borussia Dortmund",
-  "Bayer Leverkusen",
-  "PSG",
-  "Marseille",
-  "Inter Milan",
-  "AC Milan",
-  "Juventus",
-  "Napoli",
-  "Roma",
-  "Ajax",
-  "PSV",
-  "Benfica",
-  "Porto",
-  "Sporting CP",
-  "Celtic",
-  "Galatasaray",
-  "Fenerbahce",
-
-  // AFRICAN NATIONAL TEAMS
-  "Nigeria",
-  "Ghana",
-  "Senegal",
-  "Cameroon",
-  "Morocco",
-  "Egypt",
-  "Algeria",
-  "Ivory Coast",
-  "South Africa",
-  "Tunisia",
-  "Mali",
-  "Burkina Faso",
-  "DR Congo",
-  "Guinea",
-  "Zambia",
-  "Zimbabwe",
-  "Uganda",
-  "Angola",
-  "Cape Verde",
-  "Gabon",
-
-  // EUROPEAN NATIONAL TEAMS
-  "England",
-  "France",
-  "Germany",
-  "Spain",
-  "Portugal",
-  "Italy",
-  "Netherlands",
-  "Belgium",
-  "Croatia",
-  "Switzerland",
-  "Denmark",
-  "Sweden",
-  "Norway",
-  "Poland",
-  "Austria",
-  "Türkiye",
-  "Scotland",
-  "Wales",
-  "Ukraine",
-  "Serbia",
-  "Czech Republic",
-  "Greece",
-  "Republic of Ireland",
-  "Romania",
-  "Hungary",
-
-  // SOUTH AMERICAN NATIONAL TEAMS
-  "Argentina",
-  "Brazil",
-  "Uruguay",
-  "Colombia",
-  "Chile",
-  "Ecuador",
-  "Paraguay",
-  "Peru",
-  "Venezuela",
-  "Bolivia",
-
-  // ASIAN NATIONAL TEAMS
-  "Japan",
-  "South Korea",
-  "Australia",
-  "Saudi Arabia",
-  "Iran",
-  "Qatar",
-  "Iraq",
-  "China",
-  "United Arab Emirates",
-  "Uzbekistan",
-
-  // NORTH AND CENTRAL AMERICA
-  "Mexico",
-  "USA",
-  "Canada",
-  "Costa Rica",
-  "Jamaica",
-  "Panama",
-  "Honduras",
-
-  "Other"
+"Real Madrid","Barcelona","Atletico Madrid",
+"Manchester City","Manchester United","Liverpool",
+"Arsenal","Chelsea","Tottenham Hotspur",
+"Newcastle United","Bayern Munich","Borussia Dortmund",
+"Bayer Leverkusen","PSG","Marseille","Inter Milan",
+"AC Milan","Juventus","Napoli","Roma","Ajax","PSV",
+"Benfica","Porto","Sporting CP","Celtic","Galatasaray",
+"Fenerbahce","Nigeria","Ghana","Senegal","Cameroon",
+"Morocco","Egypt","Algeria","Ivory Coast","South Africa",
+"Tunisia","Mali","Burkina Faso","DR Congo","Guinea",
+"Zambia","Zimbabwe","Uganda","Angola","Cape Verde",
+"Gabon","England","France","Germany","Spain","Portugal",
+"Italy","Netherlands","Belgium","Croatia","Switzerland",
+"Denmark","Sweden","Norway","Poland","Austria","Türkiye",
+"Scotland","Wales","Ukraine","Serbia","Czech Republic",
+"Greece","Republic of Ireland","Romania","Hungary",
+"Argentina","Brazil","Uruguay","Colombia","Chile","Ecuador",
+"Paraguay","Peru","Venezuela","Bolivia","Japan",
+"South Korea","Australia","Saudi Arabia","Iran","Qatar",
+"Iraq","China","United Arab Emirates","Uzbekistan",
+"Mexico","USA","Canada","Costa Rica","Jamaica","Panama",
+"Honduras","Other"
 ];
 
-const competition = document.getElementById("competition");
-const teamSelect = document.getElementById("team");
 const form = document.getElementById("registrationForm");
 const message = document.getElementById("message");
 const submitButton = document.getElementById("submitButton");
 
-let takenTeams = [];
+function showMessage(element,text,type) {
+  element.textContent = text;
+  element.className = "message " + type;
+}
 
-competition.addEventListener("change", loadTeams);
-
-async function loadTeams() {
-  const selectedCompetition = competition.value;
-
-  teamSelect.innerHTML =
-    '<option value="">Loading available teams...</option>';
-
-  takenTeams = [];
-
-  if (!selectedCompetition) {
-    teamSelect.innerHTML =
-      '<option value="">Select competition first</option>';
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      SUPABASE_URL + '/rest/v1/rpc/get_taken_yvc_teams',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_KEY
-        },
-        body: JSON.stringify({
-          p_competition: selectedCompetition
-        })
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Could not load teams.");
+async function rpc(name,body) {
+  const response = await fetch(
+    SUPABASE_URL + "/rest/v1/rpc/" + name,
+    {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer " + SUPABASE_KEY
+      },
+      body:JSON.stringify(body)
     }
+  );
 
-    const data = await response.json();
+  const data = await response.json().catch(()=>null);
 
-    takenTeams = (Array.isArray(data) ? data : [])
-      .map(row => String(
-        typeof row === "string" ? row : row.team || ""
-      ).toLowerCase());
-
-    teamSelect.innerHTML =
-      '<option value="">Choose your team</option>';
-
-    teams.forEach(team => {
-      const option = document.createElement("option");
-      option.value = team;
-      option.textContent = takenTeams.includes(team.toLowerCase())
-        ? team + " - ALREADY TAKEN"
-        : team;
-
-      if (takenTeams.includes(team.toLowerCase())) {
-        option.disabled = true;
-      }
-
-      teamSelect.appendChild(option);
-    });
-
-  } catch (error) {
-    teamSelect.innerHTML =
-      '<option value="">Unable to load teams - refresh page</option>';
-    showMessage(error.message, "error");
+  if(!response.ok) {
+    throw new Error(data?.message || data?.details || data?.hint || "Request failed.");
   }
+
+  return data;
 }
 
-function showMessage(text, type) {
-  message.textContent = text;
-  message.className = type;
+async function uploadReceipt(file) {
+  if(!file) return null;
+
+  const allowed = [
+    "image/jpeg","image/png","image/webp","application/pdf"
+  ];
+
+  if(!allowed.includes(file.type)) {
+    throw new Error("Please upload a JPG, PNG, WEBP or PDF receipt.");
+  }
+
+  if(file.size > 5 * 1024 * 1024) {
+    throw new Error("Receipt must not exceed 5MB.");
+  }
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  const path = "applications/" + crypto.randomUUID() + "." + extension;
+
+  const response = await fetch(
+    SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + path,
+    {
+      method:"POST",
+      headers:{
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer " + SUPABASE_KEY,
+        "Content-Type":file.type,
+        "x-upsert":"false"
+      },
+      body:file
+    }
+  );
+
+  if(!response.ok) {
+    const error = await response.json().catch(()=>({}));
+    throw new Error(error.message || "Receipt upload failed. Please check Storage permissions.");
+  }
+
+  return path;
 }
 
-form.addEventListener("submit", async function(event) {
+form.addEventListener("submit",async function(event) {
   event.preventDefault();
 
-  message.className = "";
+  message.className = "message";
   message.style.display = "none";
+  document.getElementById("applicationResult").style.display = "none";
 
-  const selectedCompetition = competition.value;
-  const selectedTeam = teamSelect.value;
-
-  if (!selectedCompetition || !selectedTeam) {
-    showMessage("Please select your competition and team.", "error");
-    return;
-  }
-
-  if (takenTeams.includes(selectedTeam.toLowerCase())) {
-    showMessage("This team has already been registered. Choose another team.", "error");
-    return;
-  }
-
+  const selectedCompetition = document.getElementById("competition").value;
   const age = Number(document.getElementById("age").value);
+  const reference = document.getElementById("payment_reference").value.trim();
+  const receipt = document.getElementById("payment_receipt").files[0];
 
-  if (age < 10 || age > 99) {
-    showMessage("Please enter a valid age.", "error");
+  if(!reference && !receipt) {
+    showMessage(message,"Enter a payment reference or upload your receipt.","error");
     return;
   }
 
-  const fee = selectedCompetition === "PS3" ? 500 : 1000;
-
-  const registration = {
-    full_name: document.getElementById("full_name").value.trim(),
-    email: document.getElementById("email").value.trim(),
-    phone_number: document.getElementById("phone_number").value.trim(),
-    whatsapp_number: document.getElementById("whatsapp_number").value.trim(),
-    age: age,
-    area: document.getElementById("area").value.trim(),
-    team: selectedTeam,
-    competition: selectedCompetition,
-    registration_fee: fee,
-    payment_reference: document.getElementById("payment_reference").value.trim(),
-    payment_status: "Pending"
-  };
+  if(age < 10 || age > 99) {
+    showMessage(message,"Please enter a valid age.","error");
+    return;
+  }
 
   submitButton.disabled = true;
   submitButton.textContent = "SUBMITTING...";
 
   try {
-    const response = await fetch(
-      SUPABASE_URL + '/rest/v1/yvc_registrations',
+    let receiptPath = null;
+
+    if(receipt) {
+      receiptPath = await uploadReceipt(receipt);
+    }
+
+    const applicationCode = await rpc(
+      "submit_yvc_payment_application",
       {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_KEY,
-          'Prefer': 'return=minimal'
-        },
-        body: JSON.stringify(registration)
+        p_full_name:document.getElementById("full_name").value.trim(),
+        p_phone_number:document.getElementById("phone_number").value.trim(),
+        p_competition:selectedCompetition,
+        p_email:document.getElementById("email").value.trim() || null,
+        p_whatsapp_number:document.getElementById("whatsapp_number").value.trim() || null,
+        p_age:age,
+        p_area:document.getElementById("area").value.trim() || null,
+        p_payment_reference:reference || null,
+        p_receipt_path:receiptPath
       }
     );
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.message ||
-        errorData.details ||
-        "Registration could not be submitted."
-      );
+    const code = typeof applicationCode === "string"
+      ? applicationCode
+      : applicationCode?.application_code;
+
+    if(!code) {
+      throw new Error("Application submitted but no application code was returned. Contact YVC management.");
     }
 
+    document.getElementById("generatedCode").textContent = code;
+    document.getElementById("applicationResult").style.display = "block";
+    document.getElementById("applicationCode").value = code;
+
     form.reset();
-    teamSelect.innerHTML =
-      '<option value="">Select competition first</option>';
 
     showMessage(
-      "Registration submitted successfully! Your payment status is PENDING until YVC management verifies it.",
+      message,
+      "Your payment application was submitted successfully. Your status is PENDING. Save your application code below.",
       "success"
     );
 
-  } catch (error) {
-    showMessage(
-      error.message + " Please check your details or contact YVC management.",
-      "error"
-    );
-
+  } catch(error) {
+    showMessage(message,error.message,"error");
   } finally {
     submitButton.disabled = false;
-    submitButton.textContent = "SUBMIT REGISTRATION";
+    submitButton.textContent = "SUBMIT PAYMENT APPLICATION";
   }
 });
+
+async function copyApplicationCode() {
+  const code = document.getElementById("generatedCode").textContent;
+
+  try {
+    await navigator.clipboard.writeText(code);
+    alert("Application code copied successfully.");
+  } catch(error) {
+    alert("Please copy your application code manually: " + code);
+  }
+}
+
+async function checkApplication() {
+  const code = document.getElementById("applicationCode").value.trim();
+  const statusMessage = document.getElementById("statusMessage");
+  const teamSelection = document.getElementById("teamSelection");
+  const checkButton = document.getElementById("checkButton");
+
+  teamSelection.style.display = "none";
+
+  if(!code) {
+    showMessage(statusMessage,"Please enter your application code.","error");
+    return;
+  }
+
+  checkButton.disabled = true;
+  checkButton.textContent = "CHECKING...";
+
+  try {
+    const result = await rpc("get_yvc_application_status", {
+      p_application_code:code
+    });
+
+    if(!result || !result.length) {
+      throw new Error("Application not found. Please check your application code.");
+    }
+
+    const application = result[0];
+
+    if(application.payment_status === "Pending") {
+      showMessage(statusMessage,"Your payment is still PENDING. Please wait for YVC management to verify it.","info");
+    } else if(application.payment_status === "Rejected") {
+      showMessage(statusMessage,"Your payment application was REJECTED. Please contact YVC management.","error");
+    } else if(application.payment_status === "Verified") {
+
+      if(application.team) {
+        showMessage(statusMessage,"Payment approved! Your selected team is: " + application.team,"success");
+      } else {
+        showMessage(statusMessage,"Payment approved! You can now select your team.","success");
+
+        document.getElementById("approvedCompetition").value = application.competition;
+
+        await loadApprovedTeams(application.competition);
+        teamSelection.style.display = "block";
+      }
+
+    } else {
+      throw new Error("Unknown application status. Contact management.");
+    }
+
+  } catch(error) {
+    showMessage(statusMessage,error.message,"error");
+  } finally {
+    checkButton.disabled = false;
+    checkButton.textContent = "CHECK APPLICATION STATUS";
+  }
+}
+
+async function loadApprovedTeams(selectedCompetition) {
+  const select = document.getElementById("approvedTeam");
+  select.innerHTML = '<option value="">Loading teams...</option>';
+
+  const taken = await rpc("get_taken_yvc_teams", {
+    p_competition:selectedCompetition
+  });
+
+  const takenNames = (Array.isArray(taken) ? taken : [])
+    .map(row => String(row.team || "").toLowerCase());
+
+  select.innerHTML = '<option value="">Choose your team</option>';
+
+  teams.forEach(team => {
+    const option = document.createElement("option");
+    option.value = team;
+
+    if(takenNames.includes(team.toLowerCase())) {
+      option.textContent = team + " - ALREADY TAKEN";
+      option.disabled = true;
+    } else {
+      option.textContent = team;
+    }
+
+    select.appendChild(option);
+  });
+}
+
+async function completeTeamSelection() {
+  const code = document.getElementById("applicationCode").value.trim();
+  const team = document.getElementById("approvedTeam").value;
+  const button = document.getElementById("confirmTeamButton");
+  const teamMessage = document.getElementById("teamMessage");
+
+  if(!code || !team) {
+    showMessage(teamMessage,"Please enter your application code and select a team.","error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "CONFIRMING...";
+
+  try {
+    await rpc("complete_yvc_team_selection", {
+      p_application_code:code,
+      p_team:team
+    });
+
+    showMessage(
+      teamMessage,
+      "Congratulations! Your team selection is complete. Your registration is now finalized.",
+      "success"
+    );
+
+    document.getElementById("teamSelection").style.display = "none";
+
+  } catch(error) {
+    showMessage(teamMessage,error.message,"error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "CONFIRM TEAM";
+  }
+}
 </script>
 
 </body>
