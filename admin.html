@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{font-family:Arial;background:#eef3f9;margin:0;color:#17243a}
 header{background:#071b3b;color:white;padding:25px;text-align:center}
-main{max-width:1100px;margin:25px auto;padding:15px}
+main{max-width:1200px;margin:25px auto;padding:15px}
 .card{background:white;padding:20px;margin-bottom:18px;border-radius:12px;box-shadow:0 3px 12px #0001}
 input,select,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;border:1px solid #ccd5e0}
 button{background:#1264c5;color:white;border:0;font-weight:bold;cursor:pointer}
@@ -20,11 +20,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .stat{background:#eaf2ff;padding:18px;border-radius:9px;text-align:center}
 .stat strong{font-size:26px;display:block;margin-top:8px}
 .tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:900px}
-th,td{padding:11px;border:1px solid #ddd;text-align:left}
+table{width:100%;border-collapse:collapse;min-width:1150px}
+th,td{padding:11px;border:1px solid #ddd;text-align:left;font-size:13px}
 th{background:#071b3b;color:white}
 .action{width:auto;padding:8px;margin:3px}
+.receipt{display:inline-block;background:#1264c5;color:white;padding:7px 10px;border-radius:6px;text-decoration:none;margin:3px}
+.status{font-weight:bold}
+.pending{color:#b77900}
+.verified{color:#138b55}
+.rejected{color:#bd3030}
 #message{color:#bd3030}
+.info{font-size:13px;color:#526174}
 </style>
 </head>
 <body>
@@ -51,11 +57,13 @@ th{background:#071b3b;color:white}
 <div class="stat">PS3 Players<strong id="ps3">0</strong></div>
 <div class="stat">PS4 Players<strong id="ps4">0</strong></div>
 <div class="stat">Pending Payments<strong id="pending">0</strong></div>
+<div class="stat">Verified Payments<strong id="verified">0</strong></div>
+<div class="stat">Rejected Payments<strong id="rejected">0</strong></div>
 </div>
 </div>
 <div class="card">
 <h3>Player Registrations</h3>
-<input id="search" placeholder="Search name, phone or email" oninput="displayPlayers()">
+<input id="search" placeholder="Search name, phone, email or application code" oninput="displayPlayers()">
 <select id="filter" onchange="displayPlayers()">
 <option value="All">All Competitions</option>
 <option value="PS3">PS3</option>
@@ -75,10 +83,14 @@ th{background:#071b3b;color:white}
 <th>Email</th>
 <th>Phone</th>
 <th>WhatsApp</th>
+<th>Age</th>
+<th>Area</th>
+<th>Application Code</th>
 <th>Team</th>
 <th>Competition</th>
 <th>Fee</th>
 <th>Reference</th>
+<th>Receipt</th>
 <th>Payment</th>
 <th>Action</th>
 </tr>
@@ -92,6 +104,7 @@ th{background:#071b3b;color:white}
 <script>
 const SUPABASE_URL='https://wgnfyzzdsgdruiegxczk.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_2C4mli7xA6Paw_X-Lrl6BQ_NMd-Le0u';
+const BUCKET='payment-receipts';
 const db=window.supabase.createClient(
  SUPABASE_URL,
  SUPABASE_PUBLISHABLE_KEY
@@ -99,9 +112,22 @@ const db=window.supabase.createClient(
 let registrations=[];
 function safe(value){
  return String(value??'').replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
  }[c]));
+}
+function receiptLink(path){
+ if(!path)return 'No receipt';
+ const encodedPath=String(path)
+  .split('/')
+  .map(part=>encodeURIComponent(part))
+  .join('/');
+ const url=SUPABASE_URL+
+  '/storage/v1/object/public/'+BUCKET+'/'+encodedPath;
+ return '<a class="receipt" href="'+safe(url)+'" target="_blank" rel="noopener">VIEW RECEIPT</a>';
 }
 async function login(){
  const email=document.getElementById('email').value.trim();
@@ -114,15 +140,17 @@ async function login(){
  }
  button.disabled=true;
  message.textContent='Signing in...';
- const {error}=await db.auth.signInWithPassword({email,password});
- button.disabled=false;
- if(error){
+ try{
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  await loadPlayers();
+ }catch(error){
   message.textContent=error.message;
-  return;
+ }finally{
+  button.disabled=false;
  }
- document.getElementById('loginBox').classList.add('hidden');
- document.getElementById('dashboard').classList.remove('hidden');
- await loadPlayers();
 }
 async function loadPlayers(){
  const {data,error}=await db
@@ -141,6 +169,10 @@ async function loadPlayers(){
   registrations.filter(p=>p.competition==='PS4').length;
  document.getElementById('pending').textContent=
   registrations.filter(p=>p.payment_status==='Pending').length;
+ document.getElementById('verified').textContent=
+  registrations.filter(p=>p.payment_status==='Verified').length;
+ document.getElementById('rejected').textContent=
+  registrations.filter(p=>p.payment_status==='Rejected').length;
  displayPlayers();
 }
 function displayPlayers(){
@@ -153,7 +185,8 @@ function displayPlayers(){
   (
    (p.full_name||'').toLowerCase().includes(search)||
    (p.phone_number||'').toLowerCase().includes(search)||
-   (p.email||'').toLowerCase().includes(search)
+   (p.email||'').toLowerCase().includes(search)||
+   (p.application_code||'').toLowerCase().includes(search)
   )
  );
  document.getElementById('players').innerHTML=list.map(p=>`
@@ -162,11 +195,18 @@ function displayPlayers(){
  <td>${safe(p.email||'No email')}</td>
  <td>${safe(p.phone_number)}</td>
  <td>${safe(p.whatsapp_number)}</td>
- <td>${safe(p.team)}</td>
+ <td>${safe(p.age)}</td>
+ <td>${safe(p.area)}</td>
+ <td>${safe(p.application_code)}</td>
+ <td>${safe(p.team||'Not selected')}</td>
  <td>${safe(p.competition)}</td>
  <td>₦${Number(p.registration_fee).toLocaleString()}</td>
- <td>${safe(p.payment_reference)}</td>
- <td>${safe(p.payment_status)}</td>
+ <td>${safe(p.payment_reference||'Not provided')}</td>
+ <td>${receiptLink(p.receipt_path)}</td>
+ <td class="status ${
+  p.payment_status==='Verified'?'verified':
+  p.payment_status==='Rejected'?'rejected':'pending'
+ }">${safe(p.payment_status)}</td>
  <td>
  ${
   p.payment_status==='Pending'
@@ -178,15 +218,11 @@ function displayPlayers(){
  }
  </td>
  </tr>
- `).join('')||'<tr><td colspan="10">No registrations found.</td></tr>';
+ `).join('')||'<tr><td colspan="14">No registrations found.</td></tr>';
 }
 async function updatePayment(id,status){
  const player=registrations.find(p=>Number(p.id)===Number(id));
  if(!player)return;
- if(!player.email){
-  alert('This player has no registered email address. Please check the registration.');
-  return;
- }
  if(!confirm('Are you sure you want to mark this payment '+status+'?'))return;
  const buttons=document.querySelectorAll('button');
  buttons.forEach(b=>b.disabled=true);
@@ -204,16 +240,20 @@ async function updatePayment(id,status){
    throw new Error('This registration is no longer pending. Refresh the dashboard.');
   }
   await loadPlayers();
-  const {data:emailResult,error:emailError}=await db.functions.invoke(
-   'yvc-payment-notification',
-   {body:{id:id,status:status}}
-  );
-  if(emailError){
-   alert('Payment status updated to '+status+', but the email notification failed. Details: '+emailError.message);
-  }else if(emailResult?.error){
-   alert('Payment status updated to '+status+', but email failed: '+emailResult.error);
+  if(player.email){
+   const {data:emailResult,error:emailError}=await db.functions.invoke(
+    'yvc-payment-notification',
+    {body:{id:id,status:status}}
+   );
+   if(emailError){
+    alert('Payment status updated to '+status+', but email notification failed: '+emailError.message);
+   }else if(emailResult?.error){
+    alert('Payment status updated to '+status+', but email failed: '+emailResult.error);
+   }else{
+    alert('Payment status updated successfully. Email notification accepted by the email service.');
+   }
   }else{
-   alert('Payment status updated successfully. Email notification accepted by the email service.');
+   alert('Payment status updated successfully. This player has no email address, so no email notification was sent.');
   }
   await loadPlayers();
  }catch(error){
